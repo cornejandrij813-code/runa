@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Runa</title>
+<meta name="claude:search" content="Чат-интерфейс ИИ Runa в стиле ChatGPT и Claude: боковая панель с историей чатов, выбор версии, поле ввода внизу. Есть режим разработчика: загрузка файла своей модели, параметры генерации и пример API.">
+<style>
+:root{--bg:#fff;--sb:#f6f5f9;--tx:#1d1c26;--mu:#767387;--bd:#e6e4ee;--ac:#7c5cff;--hv:#ecebf3;--in:#f4f3f8;--er:#d4394a;--ok:#1a9d6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a22;--sb:#14131a;--tx:#ecebf4;--mu:#9b98ad;--bd:#2c2a38;--hv:#262432;--in:#25232f;--er:#ff6b7a;--ok:#3fd69a}}
+:root[data-theme="dark"]{--bg:#1b1a22;--sb:#14131a;--tx:#ecebf4;--mu:#9b98ad;--bd:#2c2a38;--hv:#262432;--in:#25232f;--er:#ff6b7a;--ok:#3fd69a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+#sb{width:268px;background:var(--sb);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:10px;flex:none;transition:transform .2s;z-index:20}
+.nb{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;width:100%;text-align:left;font-weight:600}
+.nb:hover,.ci:hover,.mi:hover{background:var(--hv)}
+#hist{flex:1;overflow-y:auto;margin:8px 0}.lb{font-size:12px;color:var(--mu);padding:8px 10px 4px}
+.ci{display:flex;align-items:center;border-radius:10px;padding:8px 10px;gap:6px;cursor:pointer}.ci.on{background:var(--hv)}
+.ci span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ci .x{opacity:0;color:var(--mu)}.ci:hover .x{opacity:1}
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.top{display:flex;align-items:center;gap:6px;padding:8px 12px}
+#burger{display:none;padding:6px 10px;font-size:20px}
+.pick{position:relative}.pick>button{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:10px;font-weight:600;font-size:16px}.pick>button:hover{background:var(--hv)}
+.menu{position:absolute;top:100%;left:0;min-width:270px;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:30}
+.mi{display:flex;width:100%;text-align:left;padding:9px 10px;border-radius:10px;gap:8px;align-items:center}.mi div{flex:1}.mi small{display:block;color:var(--mu)}.mi .ck{color:var(--ac)}
+#chat{flex:1;overflow-y:auto}.col{max-width:740px;margin:0 auto;padding:0 16px}
+.hero{text-align:center;padding-top:14vh}.hero .lg{width:56px;height:56px;border-radius:16px;margin:0 auto 14px;background:linear-gradient(135deg,#7c5cff,#c05cff);display:grid;place-items:center;color:#fff;font-size:26px;font-weight:700}
+.hero h1{font-size:28px;margin:0 0 20px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips button{border:1px solid var(--bd);border-radius:99px;padding:8px 14px;font-size:14px}.chips button:hover{background:var(--hv)}
+.msg{display:flex;gap:12px;padding:14px 0}.msg.u{justify-content:flex-end}
+.msg.u .b{background:var(--in);padding:10px 16px;border-radius:20px;max-width:80%}
+.av{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#7c5cff,#c05cff);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
+.b{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.tools{margin-top:4px}.tools button{color:var(--mu);font-size:13px;padding:2px 6px;border-radius:6px}.tools button:hover{background:var(--hv)}
+.dot::after{content:"▍";animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.cw{padding:6px 16px 12px}.comp{max-width:740px;margin:0 auto;background:var(--in);border:1px solid var(--bd);border-radius:24px;padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:6px}
+.comp textarea{flex:1;background:none;border:0;outline:0;resize:none;max-height:180px;padding:8px 0;line-height:1.5}
+.ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}.ib:hover{background:var(--hv)}.snd{background:var(--ac);color:#fff}.snd:hover{background:var(--ac)}
+.fn{text-align:center;font-size:12px;color:var(--mu);margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:12px}
+.md{background:var(--bg);border:1px solid var(--bd);border-radius:18px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:18px}
+.md h3{margin:0 0 10px;display:flex;justify-content:space-between}.tb{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+.tb button{padding:8px 12px;color:var(--mu);border-bottom:2px solid transparent}.tb .on{color:var(--tx);border-color:var(--ac)}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:24px 10px;text-align:center;color:var(--mu);cursor:pointer}.drop.h{border-color:var(--ac)}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd)}.row .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.sm{border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-size:13px}.sm.d{color:var(--er)}
+label{display:block;font-size:13px;margin:12px 0 4px}input[type=range]{width:100%;accent-color:var(--ac)}
+textarea.f,pre{width:100%;background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:10px}pre{overflow-x:auto;font-size:12px;margin:0 0 8px}
+[hidden]{display:none!important}
+@media(max-width:760px){#sb{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}#sb.open{transform:none;box-shadow:6px 0 30px rgba(0,0,0,.3)}#burger{display:block}.hero{padding-top:8vh}.hero h1{font-size:23px}}
+:root{--ac2:#c05cff;--glow:rgba(124,92,255,.16);--sh:0 2px 14px rgba(40,30,90,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161e;--glow:rgba(150,110,255,.2);--sh:0 2px 18px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#17161e;--glow:rgba(150,110,255,.2);--sh:0 2px 18px rgba(0,0,0,.35)}
+:root[data-theme="light"]{--bg:#fff;--sb:#f6f5f9;--tx:#1d1c26;--mu:#767387;--bd:#e6e4ee;--hv:#ecebf3;--in:#f4f3f8}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
+main::before{content:"";position:absolute;inset:0 0 auto 0;height:380px;background:radial-gradient(ellipse 60% 100% at 50% 0,var(--glow),transparent 70%);pointer-events:none}
+main>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 10px 14px;font-weight:700;font-size:18px}
+.rn{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 14px var(--glow)}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--glow);color:var(--ac);letter-spacing:.04em}
+.nb{font-weight:500}#new{border:1px solid var(--bd);background:var(--bg);margin-bottom:6px;font-weight:600}#new:hover{border-color:var(--ac)}
+.ci.on{background:var(--glow)}
+.hero{padding-top:12vh}
+.hero .lg{width:60px;height:60px;border-radius:18px;font-size:30px;box-shadow:0 10px 36px var(--glow)}
+.hero h1{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:500;font-size:34px;letter-spacing:-.01em;margin:0 0 6px}
+.hero p{color:var(--mu);margin:0 0 26px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.cards button{border:1px solid var(--bd);background:var(--bg);border-radius:16px;padding:14px;transition:.15s;box-shadow:var(--sh)}
+.cards button:hover{border-color:var(--ac);transform:translateY(-2px)}
+.cards b{display:block;font-size:14px}.cards span{color:var(--mu);font-size:13px}
+.msg{animation:fi .25s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+.msg.u .b{background:color-mix(in srgb,var(--ac) 13%,var(--in));border-radius:22px 22px 6px 22px}
+.av{background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:50%;font-size:15px}
+.b{line-height:1.7}
+.cw{padding:6px 16px 14px}
+.comp{flex-direction:column;align-items:stretch;gap:2px;padding:14px 12px 10px 18px;border-radius:26px;background:var(--bg);box-shadow:var(--sh);transition:.15s}
+.comp:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px var(--glow),var(--sh)}
+.comp textarea{padding:0 0 6px;min-height:28px}
+.cr{display:flex;align-items:center;gap:6px}
+.pill{border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--mu)}.pill:hover{background:var(--hv)}
+.snd{background:var(--bd);color:var(--mu);transition:.15s}.snd.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.menu{border-radius:16px;box-shadow:0 12px 40px rgba(20,10,60,.25)}
+.md{border-radius:22px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.hero{padding-top:5vh}.hero h1{font-size:27px}}
+.rn{background:none;box-shadow:none;width:34px;height:34px}.rn svg,.av svg,.lg svg,.big{width:100%;height:100%;display:block}
+.av{background:none;border-radius:0}.hero .lg{background:none;box-shadow:none;width:72px;height:72px;filter:drop-shadow(0 10px 28px var(--glow))}
+.ua{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.msg.u{gap:10px;align-items:flex-start}
+.prof{border-top:1px solid var(--bd);margin-top:6px;padding-top:12px;border-radius:0}.pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.nb{transition:.15s;gap:10px}
+.bp{width:100%;border-radius:14px;padding:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 22px var(--glow);transition:.15s}.bp:hover{filter:brightness(1.08);transform:translateY(-1px)}.bp:active{transform:scale(.98)}.bp:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.sm{border-radius:99px;padding:5px 14px;transition:.15s}.sm:hover{background:var(--hv);border-color:var(--ac)}
+.snd.on{box-shadow:0 4px 14px var(--glow)}.snd.on:hover{filter:brightness(1.1);transform:scale(1.06)}
+.au{max-width:410px}.ah{text-align:center;margin-bottom:12px}.big{width:72px;height:72px;margin:0 auto 6px;filter:drop-shadow(0 10px 26px var(--glow));animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-5px)}}
+.ah h2{margin:6px 0 2px;font-family:Georgia,serif;font-weight:500;font-size:23px}.ah p{margin:0;color:var(--mu);font-size:13px}
+.fi{width:100%;background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;outline:0;transition:.15s}.fi:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
+.sw{display:flex;gap:8px}.sw .s{width:30px;height:30px;border-radius:50%;border:0;outline:2px solid transparent;transition:.15s}.sw .s.on{outline-color:var(--ac);outline-offset:2px;transform:scale(1.08)}
+.ck2{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:14px 0}.ck2 input{margin-top:3px;accent-color:var(--ac)}.ck2 a{color:var(--ac)}
+.er{color:var(--er);font-size:13px;min-height:18px;margin-bottom:8px}.lg2 .rg{display:none}
+.rt{font-size:13.5px}.rt h4{margin:14px 0 4px}.rt p{margin:0;color:var(--mu)}
+.b pre{position:relative;background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:12px;overflow-x:auto;margin:8px 0;white-space:pre;font-size:13px}.b code{font-family:ui-monospace,Menlo,monospace}.b :not(pre)>code{background:var(--in);padding:1px 6px;border-radius:6px;font-size:.9em}.cc{position:absolute;right:8px;top:6px;color:var(--mu);font-size:13px}
+#sb{background:linear-gradient(180deg,var(--sb),color-mix(in srgb,var(--sb) 92%,var(--ac)))}
+.srow{display:flex;gap:6px;align-items:center}.srow .nb{flex:1}
+.srch{margin:6px 0 4px;padding:8px 12px;font-size:14px;border-radius:99px}
+.lb{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:600}
+.ci{padding:8px 8px 8px 10px}.ci .x{padding:0 4px;font-size:13px}.ci .x.pin{opacity:1;color:var(--ac)}.ci span[contenteditable=true]{outline:1px solid var(--ac);border-radius:6px;padding:0 4px;overflow:visible;text-overflow:clip}
+.ci.on{box-shadow:inset 3px 0 0 var(--ac)}
+.devc{background:linear-gradient(135deg,var(--glow),transparent);border:1px solid var(--bd);margin:6px 0;align-items:center}.devc:hover{border-color:var(--ac)}
+.pi{display:flex;flex-direction:column;min-width:0;line-height:1.25}.pi small,.pe{color:var(--mu);font-size:11.5px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof{background:var(--hv);border-radius:14px;margin-top:6px}
+body.nosb #sb{display:none}body.nosb #burger{display:block}
+@media(hover:none){.ci .x{opacity:.6}}
+#ov .md{max-width:680px}.tb{overflow-x:auto}.tb button{white-space:nowrap}
+.pr{display:flex;gap:6px;flex-wrap:wrap}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cbx{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:13.5px;overflow-wrap:anywhere}.cbx small{float:right;color:var(--mu)}
+@media(max-width:560px){.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="rl" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#d45cff"/></linearGradient><radialGradient id="g2" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="18" fill="url(#g1)"/><rect width="64" height="64" rx="18" fill="url(#g2)"/><path d="M25 15V49M25 15L42 25L25 35M25 35L43 49" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="15" r="2.6" fill="#fff" opacity=".9"/><circle cx="52" cy="22" r="1.4" fill="#fff" opacity=".6"/></symbol></svg>
+<aside id="sb">
+  <div class="brand"><span class="rn"><svg viewBox="0 0 64 64"><use href="#rl"/></svg></span>Runa<span class="tag" id="tg">DEV</span></div>
+  <div class="srow"><button class="nb" id="new">✎ Новый чат</button><button class="ib" id="cs" title="Скрыть панель">⟨</button></div>
+  <input class="fi srch" id="sq" placeholder="Поиск по чатам">
+  <div id="hist"></div>
+  <button class="nb devc" id="dev"><span>⚙</span><span class="pi"><b>Режим разработчика</b><small>Модели, API, логи, ключи</small></span></button>
+  <button class="nb" id="th">◐ Светлая / тёмная тема</button>
+  <button class="nb prof" id="pf"></button>
+</aside>
+<main>
+  <div class="top">
+    <button id="burger">☰</button>
+    <div class="pick"><button id="vb"></button><div class="menu" id="vm" hidden></div></div>
+  </div>
+  <div id="chat"><div class="col" id="cc"></div></div>
+  <div class="cw">
+    <div class="comp"><textarea id="in" rows="1" placeholder="Чем я могу помочь сегодня?"></textarea><div class="cr"><button class="ib" id="att" title="Загрузить модель">＋</button><button class="pill" id="pl"></button><span style="flex:1"></span><button class="ib snd" id="go">↑</button></div></div>
+    <div class="fn" id="fn"></div>
+  </div>
+</main>
+<div class="ov" id="ov" hidden><div class="md">
+  <h3>Режим разработчика <button id="cl">✕</button></h3>
+  <div class="tb" id="tb"></div>
+  <div id="p-m"><div class="drop" id="drop">Перетащите файл модели или нажмите (.gguf, .safetensors, .onnx, .pt, .bin)</div><input type="file" id="file" multiple hidden><div id="list"></div></div>
+  <div id="p-s" hidden><div class="pr" id="pr"></div>
+    <label>Temperature: <b id="o1"></b></label><input type="range" id="temp" min="0" max="2" step="0.1">
+    <label>Top-p: <b id="o2"></b></label><input type="range" id="top" min="0" max="1" step="0.05">
+    <label>Макс. токенов: <b id="o3"></b></label><input type="range" id="max" min="64" max="4096" step="64">
+    <label>Top-k: <b id="o4"></b></label><input type="range" id="topk" min="1" max="100" step="1"><label>Seed</label><input class="fi" id="seed" type="number" placeholder="пусто = случайный"><label>Системный промпт</label><textarea class="f" id="sys" rows="3"></textarea>
+  </div>
+  <div id="p-a" hidden><label>Адрес вашего сервера (POST)</label><input class="fi" id="api" placeholder="https://your-server.example/v1/runa/chat"><p style="font-size:12px;color:var(--mu);margin:6px 0 12px">Сервер должен вернуть JSON с полем reply. Работает, когда файл размещён на вашем хостинге.</p><pre id="code"></pre><button class="sm" id="cp">Скопировать</button></div>
+<div id="p-c" hidden><div style="display:flex;gap:8px"><select class="fi" id="ca"></select><select class="fi" id="cb"></select></div><input class="fi" id="cq" placeholder="Один вопрос обеим версиям" style="margin:8px 0"><button class="bp" id="cgo">Сравнить</button><div class="cmp" id="cr2"></div></div>
+<div id="p-l" hidden><div id="lg"></div><button class="sm" id="lc" style="margin-top:8px">Очистить</button></div>
+<div id="p-k" hidden><div style="display:flex;gap:8px"><input class="fi" id="kn" placeholder="Название ключа"><button class="sm" id="kg">Создать</button></div><div id="kl"></div><p style="font-size:12px;color:var(--mu)">Демо: настоящие ключи должен выдавать и проверять ваш сервер.</p></div>
+<div id="p-d" hidden><div class="pr"><button class="sm" id="dx">Экспорт</button><button class="sm" id="di">Импорт</button><button class="sm" id="dp">Проверить сервер</button><button class="sm d" id="dc">Очистить чаты</button></div><textarea class="f" id="dt" rows="6" style="margin-top:10px" placeholder="JSON для экспорта/импорта"></textarea><div id="ds" style="font-size:13px;margin-top:6px"></div></div>
+</div></div>
+<div class="ov" id="au" hidden><div class="md au"><div class="ah"><svg class="big" viewBox="0 0 64 64"><use href="#rl"/></svg><h2>Добро пожаловать в Runa</h2><p>Версия для разработчиков</p></div>
+<div class="tb" id="at"><button data-m="r" class="on">Регистрация</button><button data-m="l">Вход</button></div>
+<div id="fr"><label class="rg">Имя</label><input class="fi rg" id="u-name" maxlength="30" autocomplete="name"><label>Почта</label><input class="fi" id="u-mail" type="email" autocomplete="email"><label>Пароль</label><input class="fi" id="u-pass" type="password" autocomplete="current-password"><label class="rg">Аватар</label><div class="sw rg" id="sw"></div>
+<label class="ck2 rg"><input type="checkbox" id="u-ok"><span>Я принимаю <a href="#" id="lr">Правила использования и Пользовательское соглашение</a></span></label></div>
+<div class="er" id="u-er"></div><button class="bp" id="u-go">Создать аккаунт</button><p class="ah" style="margin:10px 0 0;font-size:12px;color:var(--mu)">Демо: данные хранятся только в вашем браузере.</p></div></div>
+<div class="ov" id="ru" hidden><div class="md"><h3>Правила и соглашение <button id="ru-x">✕</button></h3><div class="rt">
+<h4>1. О сервисе</h4><p>Runa — тестовая версия для разработчиков. Возможны сбои и изменения без предупреждения; сервис предоставляется «как есть».</p>
+<h4>2. Аккаунт</h4><p>Вы отвечаете за свои данные для входа и за действия под своим аккаунтом. Указывайте достоверную информацию.</p>
+<h4>3. Допустимое использование</h4><p>Нельзя загружать вредоносные модели и файлы, нарушать чужие авторские права, создавать незаконный контент и пытаться взломать или перегрузить сервис.</p>
+<h4>4. Ваши модели и данные</h4><p>Загруженные модели остаются вашими. В этой версии данные хранятся только в вашем браузере и не передаются на сервер.</p>
+<h4>5. Ответы ИИ</h4><p>Ответы могут быть неточными и не заменяют консультацию врача, юриста или другого специалиста.</p>
+<h4>6. Изменения</h4><p>Правила могут обновляться. Продолжая пользоваться сервисом, вы соглашаетесь с актуальной версией.</p></div>
+<button class="bp" id="ru-ok" style="margin-top:16px">Принимаю</button></div></div>
+<script>
+const $=i=>document.getElementById(i);
+// ВПИШИТЕ СЮДА СВОЮ ПОЧТУ, когда ИИ будет готов: тогда режим разработчика увидит только этот аккаунт. Пусто = видят все.
+const OWNER_EMAIL="";
+let mode="r",sw=0,pfc=0;
+const SW=["#7c5cff,#c05cff","#ff7a59,#ff3d81","#19b6a4,#3b82f6","#f5a524,#f0643c","#22c55e,#0ea5e9","#64748b,#1e293b"];
+async function hs(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent(s)))}}
+function swr(){$("sw").innerHTML=SW.map((c,i)=>`<button class="s ${i==sw?"on":""}" data-i="${i}" style="background:linear-gradient(135deg,${c})"></button>`).join("")}
+function prof(){const u=S.user||{},p=$("pf"),d=isDev();p.innerHTML='<span class="ua"></span><span class="pi"><b class="pn"></b><small class="pe"></small></span>';const a=p.firstChild;a.style.background=u.bg||"";a.textContent=(u.name||"?").slice(0,1).toUpperCase();p.querySelector(".pn").textContent=u.name||"Гость";p.querySelector(".pe").textContent=pfc?"Нажмите ещё раз, чтобы выйти":(d?"Разработчик":"Участник")+" · "+(u.mail||"");["dev","att","pl","tg"].forEach(i=>$(i).hidden=!d)}
+function isDev(){return !OWNER_EMAIL||(S.user&&S.user.mail===OWNER_EMAIL)}
+function uav(){const u=S.user||{};return `<div class="ua" style="background:${u.bg||"var(--ac)"}">${esc((u.name||"?").slice(0,1).toUpperCase())}</div>`}
+function bindAuth(){
+ const chk=()=>{$("u-go").disabled=mode==="r"&&!$("u-ok").checked};
+ const mk=()=>{$("fr").classList.toggle("lg2",mode==="l");$("u-go").textContent=mode==="r"?"Создать аккаунт":"Войти";$("u-er").textContent="";[...$("at").children].forEach(b=>b.classList.toggle("on",b.dataset.m===mode));chk()};
+ $("at").onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;mk()}};
+ swr();$("sw").onclick=e=>{if(e.target.dataset.i){sw=+e.target.dataset.i;swr()}};
+ $("lr").onclick=e=>{e.preventDefault();$("ru").hidden=false};
+ $("ru-x").onclick=()=>$("ru").hidden=true;
+ $("ru-ok").onclick=()=>{$("u-ok").checked=true;$("ru").hidden=true;chk()};
+ $("u-ok").onchange=chk;
+ $("u-go").onclick=async()=>{const n=$("u-name").value.trim(),m=$("u-mail").value.trim().toLowerCase(),p=$("u-pass").value,er=$("u-er");
+  if(!m.includes("@")||!m.includes("."))return er.textContent="Введите корректную почту";
+  if(p.length<6)return er.textContent="Пароль — минимум 6 символов";
+  const h=await hs(p);
+  if(mode==="r"){if(!n)return er.textContent="Введите имя";S.acc={name:n,mail:m,h,bg:"linear-gradient(135deg,"+SW[sw]+")"}}
+  else{if(!S.acc||S.acc.mail!==m)return er.textContent="Аккаунт не найден — сначала зарегистрируйтесь";if(S.acc.h!==h)return er.textContent="Неверный пароль"}
+  S.user=S.acc;save();$("au").hidden=true;$("u-pass").value="";render()};
+ $("pf").onclick=()=>{if(pfc){pfc=0;S.user=null;save();$("au").hidden=false}else{pfc=1;prof();setTimeout(()=>{pfc=0;prof()},3000)}};
+ mk()}
+const VERS=[["0.1-dev","Runa 0.1","Версия разработчика"],["0.2-beta","Runa 0.2","Бета, новые функции"],["0.3-nightly","Runa 0.3","Ночная сборка, нестабильна"]];
+const S={chats:[],cur:null,models:[],active:"",ver:"0.1-dev",p:{temp:.7,top:.9,max:512,sys:"Ты Runa — дружелюбный ИИ-ассистент."}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("runa2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("runa2",JSON.stringify(S))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const chat=()=>S.chats.find(c=>c.id===S.cur);
+const am=()=>S.models.find(m=>m.id===S.active);
+const esc=t=>{const d=document.createElement("div");d.textContent=t;return d.innerHTML};
+function hist(){const q=($("sq")?$("sq").value:"").toLowerCase(),day=864e5,now=Date.now();
+ const L=S.chats.filter(c=>c.title.toLowerCase().includes(q));
+ const row=c=>`<div class="ci ${c.id===S.cur?"on":""}" data-o="${c.id}"><span>${esc(c.title)}</span><button class="x${c.pin?" pin":""}" data-p="${c.id}" title="Закрепить">${c.pin?"★":"☆"}</button><button class="x" data-e="${c.id}" title="Переименовать">✎</button><button class="x" data-x="${c.id}" title="Удалить">✕</button></div>`;
+ const G=[["Закреплённые",L.filter(c=>c.pin)],["Сегодня",L.filter(c=>!c.pin&&now-(c.ts||now)<day)],["Ранее",L.filter(c=>!c.pin&&now-(c.ts||now)>=day)]];
+ $("hist").innerHTML=G.filter(g=>g[1].length).map(g=>`<div class="lb">${g[0]}</div>`+g[1].map(row).join("")).join("")||(S.chats.length?'<div class="lb">Ничего не найдено</div>':"")}
+function head(){const v=VERS.find(x=>x[0]===S.ver);$("vb").textContent=v[1]+" ▾";$("pl").textContent="ᚱ "+(am()?am().name:v[1]+" · демо");$("fn").textContent=(am()?"Модель: "+am().name:"Модель не загружена (демо-режим)")+" · "+v[2]}
+function menu(){$("vm").innerHTML=VERS.map(v=>`<button class="mi" data-v="${v[0]}"><div>${v[1]}<small>${v[2]}</small></div>${v[0]===S.ver?'<span class="ck">✓</span>':""}</button>`).join("")}
+function view(){const c=chat();const cc=$("cc");
+  if(!c||!c.msgs.length){cc.innerHTML=`<div class="hero"><div class="lg"><svg viewBox="0 0 64 64"><use href="#rl"/></svg></div><h1>${(h=>h<5?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер")(new Date().getHours())}</h1><p>Я Runa. Чем могу помочь?</p><div class="cards chips"><button data-q="Расскажи о себе"><b>Расскажи о себе</b><span>Кто ты и что умеешь</span></button><button data-q="Придумай идею для проекта"><b>Придумай идею</b><span>Для нового проекта</span></button><button data-q="Объясни, как ты работаешь"><b>Как ты работаешь?</b><span>Простыми словами</span></button><button data-q="Помоги написать текст"><b>Помоги с текстом</b><span>Письмо, пост или идея</span></button></div></div>`;return}
+  cc.innerHTML=c.msgs.map((m,i)=>m.r==="u"?`<div class="msg u"><div class="b">${esc(m.t)}</div>${uav()}</div>`:`<div class="msg"><div class="av"><svg viewBox="0 0 64 64"><use href="#rl"/></svg></div><div><div class="b" id="m${i}">${md(m.t)}</div><div class="tools"><button data-c="${i}" title="Копировать">⧉</button><button title="Нравится">👍</button><button title="Не нравится">👎</button>${i===c.msgs.length-1?`<button data-r="1" title="Сгенерировать заново">↻</button>`:""}</div></div></div>`).join("");
+  $("chat").scrollTop=1e6}
+function render(){hist();head();menu();view();prof()}
+function newChat(){S.cur=null;$("sb").classList.remove("open");render();$("in").focus()}
+async function send(t){t=(t||$("in").value).trim();if(!t||busy)return;$("in").value="";fit();
+  let c=chat();if(!c){c={id:uid(),title:t.slice(0,40),ts:Date.now(),msgs:[]};S.chats.unshift(c);S.cur=c.id}
+  c.msgs.push({r:"u",t},{r:"a",t:""});const i=c.msgs.length-1;render();busy=true;$("go").textContent="■";$("go").classList.add("on");
+  const a=am(),vv=VERS.find(x=>x[0]===S.ver)[1];
+  const full=a?`[демо] ${vv} · ${a.name}: я получила «${t}». Чтобы я отвечала по-настоящему, подключите сервер, который запускает загруженную модель (см. вкладку API).`:`[демо] Привет! Я ${vv}. Сообщение «${t}» получено. Загрузите свою модель через ＋ или «Режим разработчика», а затем подключите сервер.`;
+  const el=$("m"+i);el.classList.add("dot");
+  stopF=false;const t0=Date.now();let txt=full;
+  if(S.api){try{const r=await fetch(S.api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"runa-"+S.ver,temperature:S.p.temp,top_p:S.p.top,top_k:S.p.topk,seed:S.p.seed,max_tokens:S.p.max,system:S.p.sys,messages:c.msgs.slice(0,i).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}))})});const j=await r.json();txt=j.reply||j.text||(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j)}catch(e){txt="Не удалось связаться с сервером: "+e.message+". Проверьте адрес в режиме разработчика и настройки CORS."}}
+  for(let k=0;k<txt.length&&!stopF;k+=3){c.msgs[i].t=txt.slice(0,k+3);el.innerHTML=md(c.msgs[i].t);$("chat").scrollTop=1e6;await new Promise(r=>setTimeout(r,14))}
+  if(!stopF)c.msgs[i].t=txt;el.innerHTML=md(c.msgs[i].t);
+  el.classList.remove("dot");busy=false;logq(S.ver,Date.now()-t0,txt,true);$("go").textContent="↑";save();render()}
+let busy=false;
+function fit(){const e=$("in");$("go").classList.toggle("on",!!e.value.trim());e.style.height="auto";e.style.height=Math.min(e.scrollHeight,180)+"px"}
+$("in").oninput=fit;$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>760){e.preventDefault();send()}};
+let stopF=false;
+function md(t){let s=esc(t);return s.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,c)=>`<pre><button class="cc" data-k="1">⧉</button><code>${c}</code></pre>`).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>")}
+$("go").onclick=()=>{if(busy)stopF=true;else send()};$("new").onclick=newChat;
+$("cc").onclick=e=>{const t=e.target;const cb=t.closest(".chips button");if(cb)send(cb.dataset.q);
+  if(t.dataset.k){navigator.clipboard.writeText(t.nextSibling.textContent).then(()=>t.textContent="✓").catch(()=>{})}
+  if(t.dataset.r&&!busy){const c=chat(),u=c.msgs[c.msgs.length-2];c.msgs.splice(-2);send(u.t)}
+  if(t.dataset.c){const m=chat().msgs[t.dataset.c].t;navigator.clipboard.writeText(m).then(()=>t.textContent="✓").catch(()=>t.textContent="Не вышло")}};
+$("hist").onclick=e=>{const t=e.target;if(t.dataset.x){S.chats=S.chats.filter(c=>c.id!==t.dataset.x);if(S.cur===t.dataset.x)S.cur=null;save();render()}
+  else if(t.closest("[data-o]")){S.cur=t.closest("[data-o]").dataset.o;$("sb").classList.remove("open");render()}};
+$("vb").onclick=e=>{e.stopPropagation();$("vm").hidden=!$("vm").hidden};
+$("vm").onclick=e=>{const b=e.target.closest("[data-v]");if(b){S.ver=b.dataset.v;save();$("vm").hidden=true;head();menu();code()}};
+document.onclick=()=>{$("vm").hidden=true};
+$("burger").onclick=e=>{e.stopPropagation();if(innerWidth>760)document.body.classList.toggle("nosb");else $("sb").classList.toggle("open")};$("cs").onclick=$("burger").onclick;
+const TB=[["m","Модели"],["s","Параметры"],["c","Сравнение"],["l","Логи"],["k","Ключи"],["a","API"],["d","Данные"]];
+$("tb").innerHTML=TB.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
+function tab(n){TB.forEach(t=>$("p-"+t[0]).hidden=t[0]!==n);[...$("tb").children].forEach(b=>b.classList.toggle("on",b.dataset.t===n));if(n==="a")code();if(n==="l")logs();if(n==="k")keys()}
+$("tb").onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+$("dev").onclick=()=>{$("ov").hidden=false;$("sb").classList.remove("open");tab("m")};$("att").onclick=$("dev").onclick;
+$("cl").onclick=()=>$("ov").hidden=true;$("ov").onclick=e=>{if(e.target===$("ov"))$("ov").hidden=true};
+const size=b=>b>1e9?(b/1e9).toFixed(2)+" ГБ":b>1e6?(b/1e6).toFixed(1)+" МБ":Math.ceil(b/1e3)+" КБ";
+function list(){$("list").innerHTML=S.models.map(m=>`<div class="row"><div class="n"><b></b><div style="color:var(--mu);font-size:12px">${size(m.size)} · v${m.ver}</div></div>${m.id===S.active?'<span style="color:var(--ok);font-size:12px">активна</span>':`<button class="sm" data-a="${m.id}">Выбрать</button>`}<button class="sm d" data-d="${m.id}">✕</button></div>`).join("");
+  [...$("list").querySelectorAll("b")].forEach((b,i)=>b.textContent=S.models[i].name)}
+$("list").onclick=e=>{const t=e.target;if(t.dataset.a)S.active=t.dataset.a;if(t.dataset.d){S.models=S.models.filter(m=>m.id!==t.dataset.d);if(S.active===t.dataset.d)S.active=""}save();list();head()};
+function add(fs){[...fs].forEach(f=>S.models.push({id:uid(),name:f.name,size:f.size,ver:S.ver}));if(!S.active&&S.models.length)S.active=S.models[0].id;save();list();head()}
+$("drop").onclick=()=>$("file").click();$("file").onchange=e=>{add(e.target.files);e.target.value=""};
+["dragover","dragenter"].forEach(v=>$("drop").addEventListener(v,e=>{e.preventDefault();$("drop").classList.add("h")}));
+["dragleave","drop"].forEach(v=>$("drop").addEventListener(v,e=>{e.preventDefault();$("drop").classList.remove("h")}));
+$("drop").addEventListener("drop",e=>add(e.dataTransfer.files));
+[["temp","o1"],["top","o2"],["max","o3"]].forEach(([a,b])=>{$(a).value=S.p[a];$(b).textContent=S.p[a];$(a).oninput=()=>{S.p[a]=+$(a).value;$(b).textContent=$(a).value;save()}});
+$("sys").value=S.p.sys;$("sys").oninput=()=>{S.p.sys=$("sys").value;save()};
+function code(){$("code").textContent=`curl https://your-server.example/v1/runa/chat \\
+  -H "Content-Type: application/json" \\
+  -d '${JSON.stringify({model:"runa-"+S.ver,temperature:S.p.temp,top_p:S.p.top,top_k:S.p.topk,seed:S.p.seed,max_tokens:S.p.max,system:S.p.sys,messages:[{role:"user",content:"Привет!"}]},null,2)}'`}
+$("cp").onclick=()=>navigator.clipboard.writeText($("code").textContent).then(()=>$("cp").textContent="Скопировано ✓").catch(()=>$("cp").textContent="Выделите вручную");
+$("pl").onclick=$("dev").onclick;$("th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+$("api").value=S.api||"";$("api").oninput=()=>{S.api=$("api").value.trim();save()};
+S.p.topk=S.p.topk||40;
+$("sq").oninput=hist;
+$("hist").addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.p){const c=S.chats.find(x=>x.id===t.dataset.p);c.pin=!c.pin;save();hist();e.stopPropagation()}
+ else if(t.dataset.e){const sp=t.parentNode.querySelector("span"),id=t.dataset.e;sp.contentEditable=true;sp.focus();sp.onblur=()=>{sp.contentEditable=false;const c=S.chats.find(x=>x.id===id);c.title=sp.textContent.trim().slice(0,60)||c.title;save();hist()};sp.onkeydown=k=>{if(k.key==="Enter"){k.preventDefault();sp.blur()}};e.stopPropagation()}
+ else if(t.isContentEditable)e.stopPropagation()},true);
+const KP=[["Точный",.2,.8],["Баланс",.7,.9],["Креатив",1.2,.95]];
+$("pr").innerHTML=KP.map((k,i)=>`<button class="sm" data-i="${i}">${k[0]}</button>`).join("");
+$("pr").onclick=e=>{const k=KP[e.target.dataset.i];if(!k)return;[["temp",k[1]],["top",k[2]]].forEach(([a,v])=>{$(a).value=v;$(a).oninput()})};
+$("topk").value=S.p.topk;$("o4").textContent=S.p.topk;$("topk").oninput=()=>{S.p.topk=+$("topk").value;$("o4").textContent=$("topk").value;save();code()};
+$("seed").value=S.p.seed||"";$("seed").oninput=()=>{S.p.seed=$("seed").value===""?undefined:+$("seed").value;save()};
+async function callRuna(txt,ver){const t0=Date.now();let out;
+ if(S.api){try{const r=await fetch(S.api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"runa-"+ver,temperature:S.p.temp,top_p:S.p.top,top_k:S.p.topk,max_tokens:S.p.max,system:S.p.sys,messages:[{role:"user",content:txt}]})});const j=await r.json();out=j.reply||j.text||JSON.stringify(j)}catch(e){out="Ошибка: "+e.message}}
+ else{await new Promise(r=>setTimeout(r,400+Math.random()*700));out=`[демо] Runa ${ver} получила: «${txt}». Реальный ответ появится после подключения сервера.`}
+ const ms=Date.now()-t0;logq(ver,ms,out,!out.startsWith("Ошибка"));return{out,ms}}
+function logq(v,ms,out,ok){S.logs=S.logs||[];S.logs.unshift({t:Date.now(),v,ms,tok:Math.ceil(out.length/4),ok});S.logs=S.logs.slice(0,50);save();if(!$("p-l").hidden)logs()}
+function logs(){const L=S.logs||[];$("lg").innerHTML=L.length?L.map(l=>`<div class="row"><div class="n">${new Date(l.t).toLocaleTimeString()} · ${esc(l.v)}</div><small>${l.ms} мс · ~${l.tok} ток.</small><span style="color:${l.ok?"var(--ok)":"var(--er)"}">${l.ok?"✓":"✕"}</span></div>`).join(""):'<p style="color:var(--mu)">Запросов пока нет</p>'}
+$("lc").onclick=()=>{S.logs=[];save();logs()};
+$("ca").innerHTML=$("cb").innerHTML=VERS.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join("");$("cb").value=VERS[1][0];
+$("cgo").onclick=async()=>{const q=$("cq").value.trim();if(!q)return;const vs=[$("ca").value,$("cb").value],R=$("cr2");R.innerHTML='<div class="cbx">…</div><div class="cbx">…</div>';const rs=await Promise.all(vs.map(v=>callRuna(q,v)));R.innerHTML=rs.map((r,i)=>`<div class="cbx"><small>${r.ms} мс</small><b>${esc(vs[i])}</b><div></div></div>`).join("");[...R.children].forEach((d,i)=>d.lastChild.textContent=rs[i].out)};
+function keys(){$("kl").innerHTML=(S.keys||[]).map((k,i)=>`<div class="row"><div class="n"><b></b><div style="font-size:12px;color:var(--mu)">${k.key.slice(0,12)}…${k.key.slice(-4)}</div></div><button class="sm" data-c="${i}">Копировать</button><button class="sm d" data-d="${i}">✕</button></div>`).join("");[...$("kl").querySelectorAll("b")].forEach((b,i)=>b.textContent=S.keys[i].name)}
+$("kg").onclick=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);S.keys=S.keys||[];S.keys.unshift({name:$("kn").value.trim()||"Ключ",key:"runa_sk_"+[...a].map(x=>x.toString(16).padStart(2,"0")).join("")});$("kn").value="";save();keys()};
+$("kl").onclick=e=>{const t=e.target;if(t.dataset.c)navigator.clipboard.writeText(S.keys[t.dataset.c].key).then(()=>t.textContent="✓").catch(()=>{});if(t.dataset.d){S.keys.splice(t.dataset.d,1);save();keys()}};
+const ds=t=>$("ds").textContent=t;
+$("dx").onclick=()=>{$("dt").value=JSON.stringify({chats:S.chats,models:S.models,p:S.p},null,1);ds("Скопируйте JSON и сохраните в файл")};
+$("di").onclick=()=>{try{const j=JSON.parse($("dt").value);if(j.chats)S.chats=j.chats.concat(S.chats);if(j.p)Object.assign(S.p,j.p);save();render();ds("Импортировано ✓")}catch(e){ds("Неверный JSON")}};
+$("dp").onclick=async()=>{if(!S.api)return ds("Сначала укажите адрес сервера во вкладке API");ds("Проверяю…");const t0=Date.now();try{await fetch(S.api,{method:"OPTIONS"});ds("Сервер отвечает ✓ ("+(Date.now()-t0)+" мс)")}catch(e){ds("Нет связи: "+e.message)}};
+let dcf=0;$("dc").onclick=()=>{if(!dcf){dcf=1;$("dc").textContent="Точно?";setTimeout(()=>{dcf=0;$("dc").textContent="Очистить чаты"},3000)}else{S.chats=[];S.cur=null;save();render();dcf=0;$("dc").textContent="Очистить чаты";ds("Чаты удалены")}};
+bindAuth();render();list();if(!S.user)$("au").hidden=false;
+</script>
+</body>
+</html>
